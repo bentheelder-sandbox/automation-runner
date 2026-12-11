@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# Copy to .github/workflows/reconcile.yaml on the default branch of automation-runner.
+# Pin uses to a 40-character commit SHA matching binary_tag and binary_sha256.
 name: reconcile
 on:
   workflow_dispatch:
@@ -43,10 +45,12 @@ permissions: {}
 jobs:
   reconcile:
     if: github.ref == 'refs/heads/main' && github.run_attempt == 1
-    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-reconcile.yaml@3bda835b9b0b2a58be602e84ca6820886440d90f # v1
+    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-reconcile.yaml@edd79f76704fd08b52be1c9e67422c90b5e853ea # v0.1.0
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: 3bda835b9b0b2a58be602e84ca6820886440d90f
+      binary_tag: v0.1.0
+      binary_sha256: "cef88d86a1454e6cd4c508c0176f3e0270fcddf164e4a87615014d5826c2897e"
+      owners_app_id: "6136765"
       mode: ${{ inputs.mode }}
       repo: ${{ inputs.repo }}
       head_sha: ${{ inputs.head_sha }}

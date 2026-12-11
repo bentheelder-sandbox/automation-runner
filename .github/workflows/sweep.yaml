@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# Copy to .github/workflows/sweep.yaml on the default branch of automation-runner.
+# Pin uses to the same 40-character commit SHA, binary_tag, binary_sha256, and owners_app_id as reconcile.yaml.
 name: sweep
 on:
   schedule:
@@ -31,9 +33,11 @@ permissions: {}
 jobs:
   sweep:
     if: github.ref == 'refs/heads/main' && github.run_attempt == 1
-    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-sweep.yaml@3bda835b9b0b2a58be602e84ca6820886440d90f # v1
+    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-sweep.yaml@edd79f76704fd08b52be1c9e67422c90b5e853ea # v0.1.0
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: 3bda835b9b0b2a58be602e84ca6820886440d90f
+      binary_tag: v0.1.0
+      binary_sha256: "cef88d86a1454e6cd4c508c0176f3e0270fcddf164e4a87615014d5826c2897e"
+      owners_app_id: "6136765"
       since: ${{ github.event_name == 'workflow_dispatch' && inputs.since || (github.event.schedule == '17 7 * * *' && '0s' || '45m') }}
     secrets: inherit
