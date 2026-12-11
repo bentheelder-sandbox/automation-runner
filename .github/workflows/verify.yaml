@@ -38,23 +38,39 @@ jobs:
         run: |
           set -euo pipefail
           jq -e --arg self "${SELF_REPO}" '
-            def non_empty_line: type == "string" and length > 0 and (test("[\r\n]") | not);
+            def non_empty_line: type == "string" and test("[^[:space:]]") and (test("[\r\n]") | not);
             def allowed_keys: ["auto_merge", "branches", "check_name", "default_branch", "hold_label", "merge_method", "owners_app_id"];
             type == "object"
             and (to_entries | all(
-              (.key | test("^[A-Za-z0-9._-]+$") and . != $self and . != "github-admin")
+              (.key | test("\\A[A-Za-z0-9._-]+\\z") and . != "." and . != ".." and . != $self and . != "github-admin" and . != "github-automation")
               and (.value | type == "object"
                 and (keys | sort == allowed_keys)
                 and (.branches | non_empty_line)
                 and (.default_branch | non_empty_line and (test("[[:space:]]") | not))
                 and (.hold_label | non_empty_line)
                 and (.check_name | non_empty_line)
-                and (.owners_app_id | type == "string" and test("^[1-9][0-9]*$"))
+                and (.owners_app_id | type == "string" and test("\\A[1-9][0-9]*\\z"))
                 and (.auto_merge | type == "boolean")
                 and (.merge_method | . == "SQUASH" or . == "MERGE" or . == "REBASE"))
             ))
           ' repos.json >/dev/null
-      - name: Validate workflow YAML
+      - name: Validate workflow YAML and SHA pins
         run: |
           set -euo pipefail
-          python3 -c 'import pathlib, yaml; [yaml.safe_load(p.read_text()) for p in sorted(pathlib.Path(".github/workflows").glob("*.yaml"))]'
+          python3 - <<'PY'
+          import pathlib, re, sys, yaml
+          wf_dir = pathlib.Path(".github/workflows")
+          for p in sorted(wf_dir.glob("*.yaml")):
+              yaml.safe_load(p.read_text())
+          sha_re = re.compile(r"^[0-9a-f]{40}$")
+          for name in ("reconcile.yaml", "sweep.yaml"):
+              doc = yaml.safe_load((wf_dir / name).read_text())
+              for jname, job in doc["jobs"].items():
+                  uses = job.get("uses", "")
+                  if "@" not in uses:
+                      sys.exit(f"{name}:{jname}: uses must be pinned to a 40-char SHA")
+                  ref = uses.rsplit("@", 1)[1]
+                  auto_ref = str(job.get("with", {}).get("automation_ref", ""))
+                  if not sha_re.match(ref) or ref != auto_ref:
+                      sys.exit(f"{name}:{jname}: uses ref {ref!r} must match 40-char automation_ref {auto_ref!r}")
+          PY

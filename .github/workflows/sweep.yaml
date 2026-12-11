@@ -16,20 +16,24 @@ name: sweep
 on:
   schedule:
     - cron: '*/30 * * * *'
+    - cron: '17 7 * * *'
   workflow_dispatch:
     inputs:
       since:
-        type: string
+        type: choice
         default: 45m
+        options:
+          - 45m
+          - 0s
 
 permissions: {}
 
 jobs:
   sweep:
-    if: github.ref == 'refs/heads/main'
-    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-sweep.yaml@v1
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-sweep.yaml@2fa90ffea823a42285878d2a2ece602cb84b32e7 # v1
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: v1
-      since: ${{ inputs.since || '45m' }}
+      automation_ref: 2fa90ffea823a42285878d2a2ece602cb84b32e7
+      since: ${{ github.event_name == 'workflow_dispatch' && inputs.since || (github.event.schedule == '17 7 * * *' && '0s' || '45m') }}
     secrets: inherit

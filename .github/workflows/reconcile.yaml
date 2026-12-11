@@ -25,9 +25,6 @@ on:
       head_sha:
         type: string
         default: ""
-      before_sha:
-        type: string
-        default: ""
       pr:
         type: string
         default: ""
@@ -45,15 +42,14 @@ permissions: {}
 
 jobs:
   reconcile:
-    if: github.ref == 'refs/heads/main'
-    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-reconcile.yaml@v1
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-reconcile.yaml@2fa90ffea823a42285878d2a2ece602cb84b32e7 # v1
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: v1
+      automation_ref: 2fa90ffea823a42285878d2a2ece602cb84b32e7
       mode: ${{ inputs.mode }}
       repo: ${{ inputs.repo }}
       head_sha: ${{ inputs.head_sha }}
-      before_sha: ${{ inputs.before_sha }}
       pr: ${{ inputs.pr }}
       comment_id: ${{ inputs.comment_id }}
       base_ref: ${{ inputs.base_ref }}
