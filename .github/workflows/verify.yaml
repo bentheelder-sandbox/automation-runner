@@ -60,9 +60,9 @@ jobs:
           python3 - <<'PY'
           import pathlib, re, sys, yaml
           wf_dir = pathlib.Path(".github/workflows")
-          for p in sorted(wf_dir.glob("*.yaml")):
+          for p in sorted(list(wf_dir.glob("*.yaml")) + list(wf_dir.glob("*.yml"))):
               yaml.safe_load(p.read_text())
-          sha_re = re.compile(r"^[0-9a-f]{40}$")
+          sha_re = re.compile(r"\A[0-9a-f]{40}\Z")
           for name in ("reconcile.yaml", "sweep.yaml"):
               doc = yaml.safe_load((wf_dir / name).read_text())
               for jname, job in doc["jobs"].items():
