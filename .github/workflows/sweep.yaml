@@ -33,11 +33,11 @@ permissions: {}
 jobs:
   sweep:
     if: github.ref == 'refs/heads/main' && github.run_attempt == 1
-    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-sweep.yaml@edd79f76704fd08b52be1c9e67422c90b5e853ea # v0.1.0
+    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-sweep.yaml@916144578641ed596654d3590abca202e12288f2 # v0.1.1
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      binary_tag: v0.1.0
-      binary_sha256: "cef88d86a1454e6cd4c508c0176f3e0270fcddf164e4a87615014d5826c2897e"
+      binary_tag: v0.1.1
+      binary_sha256: "570cacc29152d97111a047944024f88d7fbf849b3a649a2406dc7a8004f7767e"
       owners_app_id: "6136765"
       since: ${{ github.event_name == 'workflow_dispatch' && inputs.since || (github.event.schedule == '17 7 * * *' && '0s' || '45m') }}
     secrets: inherit
