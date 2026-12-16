@@ -14,11 +14,11 @@
 
 # Copy to .github/workflows/sweep.yaml on the default branch of automation-runner.
 # Pin uses to the same 40-character commit SHA, binary_tag, binary_sha256, and owners_app_id as reconcile.yaml.
+# Triggered only via workflow_dispatch (from reconcile.yaml's sweep-fallback job and daily enrolled-repo
+# automation-sweep-nudge crons) so GitHub's 60-day public-repo schedule auto-disable never disables it.
 name: sweep
+run-name: "sweep (${{ inputs.since }})"
 on:
-  schedule:
-    - cron: '*/30 * * * *'
-    - cron: '17 7 * * *'
   workflow_dispatch:
     inputs:
       since:
@@ -26,18 +26,24 @@ on:
         default: 45m
         options:
           - 45m
+          - 4h
+          - 24h
           - 0s
 
 permissions: {}
 
+concurrency:
+  group: sweep-${{ inputs.since }}
+  cancel-in-progress: false
+
 jobs:
   sweep:
     if: github.ref == 'refs/heads/main' && github.run_attempt == 1
-    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-sweep.yaml@9aec25dee3e9a5037a7e132747c9ef5f07df75ca # v0.1.4
+    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-sweep.yaml@bc2a1b8b0fbee4562d35932d6ff2a06258039099 # v0.1.7
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      binary_tag: v0.1.4
-      binary_sha256: "7726268ca27be3711247e403865ddbe06a173d6a7d50486a601ce0228b74b6a5"
+      binary_tag: v0.1.7
+      binary_sha256: "7bf200faddd7ab74d9b2ee82918d7eda8ae8c12502eba28f3e440364da55cda9"
       owners_app_id: "6136765"
-      since: ${{ github.event_name == 'workflow_dispatch' && inputs.since || (github.event.schedule == '17 7 * * *' && '0s' || '45m') }}
+      since: ${{ inputs.since }}
     secrets: inherit
