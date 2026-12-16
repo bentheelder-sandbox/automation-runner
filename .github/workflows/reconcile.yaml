@@ -47,11 +47,11 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     permissions:
       actions: write
-    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-reconcile.yaml@cbce69f7423fea656628eefe43f9174f96d37fa1 # v0.1.8
+    uses: bentheelder-sandbox/github-automation/.github/workflows/runner-reconcile.yaml@97f5cecf6027b6db261fa72089d64cd34bfb5ded # v0.1.9
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      binary_tag: v0.1.8
-      binary_sha256: "854919f44dafd0ef2db301662e75bea0bb533b361ff4d9e977ccfa36d995d68b"
+      binary_tag: v0.1.9
+      binary_sha256: "cfb982255015e851262d00f252a10fa17332d53d68d33fcd5c8a5dbd2fa592a0"
       owners_app_id: "6136765"
       mode: ${{ inputs.mode }}
       repo: ${{ inputs.repo }}
