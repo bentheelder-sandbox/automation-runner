@@ -45,6 +45,8 @@ permissions: {}
 jobs:
   reconcile:
     if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    permissions:
+      actions: write
     uses: bentheelder-sandbox/github-automation/.github/workflows/runner-reconcile.yaml@cbce69f7423fea656628eefe43f9174f96d37fa1 # v0.1.8
     with:
       automation_repo: bentheelder-sandbox/github-automation
